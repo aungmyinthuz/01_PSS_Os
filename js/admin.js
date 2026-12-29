@@ -465,7 +465,7 @@ async function renderAdminTab() {
           }
 
           const productValue = $('.ad-product', card)?.value?.trim() || null;
-          const linkValue = $('.ad-link', card)?.value?.trim() || null;
+          const linkValue = $('.ad-link', card)?.value?.trim() || ''; // NOT NULL column: use empty string when no external link
           if (linkValue && !/^https?:\/\//i.test(linkValue)) {
             throw new Error(`Ad Slot ${slot}: external link must start with https:// or http://`);
           }
