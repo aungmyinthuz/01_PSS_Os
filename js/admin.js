@@ -414,7 +414,7 @@ async function renderAdminTab() {
             </label>
 
             <label>
-              Link Product
+              Link Product (takes priority over External Link)
 
               <select class="ad-product">
                 <option value="">-- No link --</option>
@@ -422,7 +422,7 @@ async function renderAdminTab() {
                 ${state.products.map(product => `
                   <option
                     value="${esc(product.id)}"
-                    ${ad.product_id === product.id ? 'selected' : ''}
+                    ${String(ad.product_id || '') === String(product.id) ? 'selected' : ''}
                   >
                     ${esc(product.name)}
                   </option>

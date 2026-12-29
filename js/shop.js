@@ -81,7 +81,7 @@ export async function loadHeroAds() {
     const ad = state.heroAds.find(item => Number(item.slot) === slot);
     const img = $('img', slide);
     if (ad?.image_url && img) img.src = ad.image_url;
-    slide.dataset.productId = ad?.product_id || '';
+    slide.dataset.productId = ad?.product_id ? String(ad.product_id) : '';
     slide.dataset.adUrl = ad?.link_url || '';
     slide.style.cursor = (ad?.link_url || ad?.product_id) ? 'pointer' : '';
     slide.setAttribute('role', (ad?.link_url || ad?.product_id) ? 'link' : 'img');
@@ -330,7 +330,7 @@ export function initShopEvents() {
   $('#nextBtn')?.addEventListener('click', () => { showSlide(slideIndex + 1); startSlider(); });
   $('#prevBtn')?.addEventListener('click', () => { showSlide(slideIndex - 1); startSlider(); });
   dots.forEach(d => d.addEventListener('click', () => { showSlide(Number(d.dataset.slide)); startSlider(); }));
-  slides.forEach(s => s.addEventListener('click', e => { if (e.target.closest('.slider-btn')) return; if (s.dataset.adUrl && /^https?:\/\//i.test(s.dataset.adUrl)) window.open(s.dataset.adUrl, '_blank', 'noopener,noreferrer'); else if (s.dataset.productId) openProductDetail(s.dataset.productId); }));
+  slides.forEach(s => s.addEventListener('click', async e => { if (e.target.closest('.slider-btn')) return; if (s.dataset.productId) { await openProductDetail(s.dataset.productId); return; } if (s.dataset.adUrl && /^https?:\/\//i.test(s.dataset.adUrl)) window.open(s.dataset.adUrl, '_blank', 'noopener,noreferrer'); }));
   showSlide(0); startSlider();
 
   $('#searchInput')?.addEventListener('input', applyProductFilters);

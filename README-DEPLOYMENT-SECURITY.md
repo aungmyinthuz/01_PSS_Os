@@ -2,14 +2,14 @@
 
 ## Files
 - `index.html`, `css/`, `js/`, `images/`: website source.
-- `sql/PSS_Mat_Shop_CONSOLIDATED.sql`: one consolidated in-place Supabase upgrade.
-- `sql/PSS_Mat_Shop_VERIFY.sql`: post-upgrade checks.
+- `sql/PSS_Mat_Shop_FINAL.sql`: one consolidated in-place Supabase upgrade.
+- `sql/PSS_Mat_Shop_VERIFY_FINAL.sql`: post-upgrade checks.
 
 ## Apply the Supabase SQL
 1. Back up the existing Supabase project/database first.
 2. Confirm the existing schema matches the uploaded PSS Mat Shop project. This is an in-place upgrade, not a blank-project installer.
-3. Run `sql/PSS_Mat_Shop_CONSOLIDATED.sql` once in Supabase SQL Editor. It bootstraps Owner UID `99e33529-f863-494f-bd30-a3085633722a` and verifies the Auth email is `zikeeking@gmail.com`.
-4. Run `sql/PSS_Mat_Shop_VERIFY.sql`. Confirm the Owner row is `owner`, required RPCs are present, and RLS is enabled.
+3. Run `sql/PSS_Mat_Shop_FINAL.sql` once in Supabase SQL Editor. It bootstraps Owner UID `8a63a9c7-d830-44c3-91fe-bf61209d5752` and verifies the Auth email is `zikeeking@gmail.com`.
+4. Run `sql/PSS_Mat_Shop_VERIFY_FINAL.sql`. Confirm the Owner row is `owner`, required RPCs are present, and RLS is enabled.
 5. Hard refresh the website and sign out/in.
 
 ## Changes in this package
