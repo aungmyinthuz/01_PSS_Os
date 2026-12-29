@@ -376,7 +376,7 @@ async function renderAdminTab() {
   // =====================================================
 
   if (state.adminTab === 'ads') {
-    await loadHeroAds();
+    await Promise.all([loadHeroAds(), loadProducts()]);
 
     box.innerHTML = `
       <button
@@ -451,28 +451,38 @@ async function renderAdminTab() {
 
           const file = $('.ad-file', card)?.files?.[0];
 
-          const image_url = file
-            ? publicUrl(
-                'ad-images',
-                await uploadFile(
-                  'ad-images',
-                  `${state.user.id}/ad${slot}_${Date.now()}`,
-                  file
-                )
-              )
-            : (existing.image_url || `images/ad${slot}.jpg`);
+          // Keep the current image when no new file was selected.
+          // product_id is UUID: send NULL, never an empty string, when unlinked.
+          let image_url = existing.image_url || `images/ad${slot}.jpg`;
+          if (file) {
+            const uploadedPath = await uploadFile(
+              'ad-images',
+              `${state.user.id}/ad${slot}_${Date.now()}.${file.name.split('.').pop().toLowerCase()}`,
+              file
+            );
+            image_url = publicUrl('ad-images', uploadedPath);
+            if (!image_url) throw new Error('Image uploaded but its public URL could not be created. Check the ad-images bucket visibility.');
+          }
+
+          const productValue = $('.ad-product', card)?.value?.trim() || null;
+          const linkValue = $('.ad-link', card)?.value?.trim() || null;
+          if (linkValue && !/^https?:\/\//i.test(linkValue)) {
+            throw new Error(`Ad Slot ${slot}: external link must start with https:// or http://`);
+          }
+
+          const payload = {
+            slot,
+            image_url,
+            product_id: productValue,
+            link_url: linkValue,
+            updated_at: new Date().toISOString()
+          };
 
           const { error } = await supabase
             .from('hero_ads')
-            .upsert({
-              slot,
-              image_url,
-              product_id: $('.ad-product', card)?.value || '',
-              link_url: $('.ad-link', card)?.value.trim() || null,
-              updated_at: new Date().toISOString()
-            });
+            .upsert(payload, { onConflict: 'slot' });
 
-          if (error) throw error;
+          if (error) throw new Error(`Ad Slot ${slot}: ${error.message}`);
         }
 
         await loadHeroAds();

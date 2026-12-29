@@ -67,16 +67,25 @@ function showSlide(i) {
 }
 function startSlider() { clearInterval(sliderTimer); sliderTimer = setInterval(() => showSlide(slideIndex + 1), 5000); }
 export async function loadHeroAds() {
-  const { data } = await supabase.from('hero_ads').select('*').order('slot', { ascending: true });
-  if (!data?.length) return;
-  state.heroAds = data;
-  slides.forEach((s, i) => {
-    const ad = data[i];
-    if (!ad) return;
-    if ($('img', s) && ad.image_url) $('img', s).src = ad.image_url;
-    s.dataset.productId = ad.product_id || '';
-    s.dataset.adUrl = ad.link_url || '';
-    s.style.cursor = (ad.link_url || ad.product_id) ? 'pointer' : ''; 
+  const { data, error } = await supabase
+    .from('hero_ads')
+    .select('slot,image_url,product_id,link_url')
+    .order('slot', { ascending: true });
+  if (error) {
+    console.error('Could not load hero ads:', error);
+    return;
+  }
+  state.heroAds = data || [];
+  slides.forEach((slide, i) => {
+    const slot = i + 1;
+    const ad = state.heroAds.find(item => Number(item.slot) === slot);
+    const img = $('img', slide);
+    if (ad?.image_url && img) img.src = ad.image_url;
+    slide.dataset.productId = ad?.product_id || '';
+    slide.dataset.adUrl = ad?.link_url || '';
+    slide.style.cursor = (ad?.link_url || ad?.product_id) ? 'pointer' : '';
+    slide.setAttribute('role', (ad?.link_url || ad?.product_id) ? 'link' : 'img');
+    slide.setAttribute('aria-label', `Advertisement ${slot}`);
   });
 }
 

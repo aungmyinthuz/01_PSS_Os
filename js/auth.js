@@ -2,14 +2,11 @@ import { supabase, $, icon, icons, showError, toast, state } from './utils.js';
 
 let authMode = 'login';
 const authOverlay = $('#authOverlay');
-const redirectTo = (() => {const isGitHubPages = location.hostname === 'aungmyinthuz.github.io';
-
-  if (isGitHubPages) {
-    return 'https://aungmyinthuz.github.io/pss-mat-shop/';
-  }
-
-  return `${location.origin}${location.pathname}`;
-})();
+// GitHub Pages project URL must include the exact repository path.
+// Supabase will return OAuth users to this page after authentication.
+const redirectTo = location.hostname === 'aungmyinthuz.github.io'
+  ? 'https://aungmyinthuz.github.io/01_PSS_Os/'
+  : `${location.origin}${location.pathname}`;
 
 function setAuthMsg(text = '', type = '') {
   const el = $('#authMessage');
@@ -64,6 +61,7 @@ export function setAuthMode(m) {
 }
 
 export function initAuth(onAccountClick) {
+  setAuthMode('login');
   $('#authClose')?.addEventListener('click', closeAuthModal);
   authOverlay?.addEventListener('click', e => { if (e.target === authOverlay) closeAuthModal(); });
   $('#toggleAuthMode')?.addEventListener('click', () => setAuthMode(authMode === 'login' ? 'register' : 'login'));
